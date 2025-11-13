@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌾 Crop Prediction</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #76c893, #168aad);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      color: #168aad;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #168aad;
+      border-radius: 8px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #76c893;
+      box-shadow: 0 0 5px rgba(118, 200, 147, 0.5);
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #168aad;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0d6673;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 18px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .error {
+      color: red;
+      margin-top: 20px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌾 Crop Prediction</h1>
+    <input type="text" id="location" placeholder="Enter city or location name" />
+    <button onclick="predictCrop()">Predict Crop</button>
+    <div id="output" class="result"></div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    async function predictCrop() {
+      const location = document.getElementById("location").value.trim();
+      const output = document.getElementById("output");
+      const error = document.getElementById("error");
+      output.textContent = "";
+      error.textContent = "";
+
+      if (!location) {
+        error.textContent = "⚠️ Please enter a location name!";
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://127.0.0.1:8000/predict?location=${location}`);
+        const data = await response.json();
+
+        if (response.ok) {
+          output.textContent = `🌱 Predicted Crop: ${data.predicted_crop}`;
+        } else {
+          error.textContent = `❌ Error: ${data.error || "Something went wrong."}`;
+        }
+      } catch (err) {
+        console.error(err);
+        error.textContent = "🚨 Failed to connect to API.";
+      }
+    }
+  </script>
+</body>
+</html>
