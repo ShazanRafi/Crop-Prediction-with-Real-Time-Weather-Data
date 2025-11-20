@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 import numpy as np
 import pickle
 
@@ -9,7 +11,8 @@ with open("DecisionTree.pkl", "rb") as file:
 
 app = FastAPI(title="Crop Prediction API")
 
-# Request Format
+
+# --- Request Format ---
 class CropInput(BaseModel):
     Crop_Year: int
     Area: float
@@ -19,14 +22,21 @@ class CropInput(BaseModel):
     Sun_hours: float
 
 
-@app.get("/")
-def home():
+# --- Serve index.html ---
+@app.get("/", response_class=HTMLResponse)
+def serve_home():
+    return FileResponse("index.html")
+
+
+# --- API running status ---
+@app.get("/status")
+def status():
     return {"message": "Crop Prediction API is running!"}
 
 
+# --- Crop Prediction API ---
 @app.post("/predict")
 def predict_crop(data: CropInput):
-    # Convert input to NumPy array
     input_data = np.array([[ 
         data.Crop_Year,
         data.Area,
@@ -36,7 +46,6 @@ def predict_crop(data: CropInput):
         data.Sun_hours
     ]])
 
-    # Make prediction
     prediction = model.predict(input_data)[0]
 
     return {

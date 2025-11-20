@@ -1,129 +1,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crop Prediction</title>
+    <meta charset="UTF-8">
+    <title>Crop Prediction</title>
 
-  <style>
-    body {
-      font-family: Arial;
-      background: #f2f2f2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
 
-    .container {
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-      width: 380px;
-    }
+        body {
+            background: linear-gradient(135deg, #1e8e52, #0e4d2b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
 
-    h2 {
-      text-align: center;
-      color: #2e7d32;
-      margin-bottom: 20px;
-    }
+        /* Glass panel */
+        .container {
+            width: 450px;
+            padding: 35px 30px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            animation: fadeIn 0.8s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
 
-    label {
-      font-weight: bold;
-    }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    input {
-      width: 100%;
-      padding: 10px;
-      margin-top: 5px;
-      margin-bottom: 15px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-    }
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 30px;
+            font-weight: 600;
+            color: #fff;
+        }
 
-    button {
-      width: 100%;
-      padding: 12px;
-      background: #2e7d32;
-      color: white;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
 
-    button:hover {
-      background: #1b5e20;
-    }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: rgba(255,255,255,0.8);
+            font-size: 14px;
+            transition: 0.2s;
+        }
 
-    #result {
-      margin-top: 20px;
-      font-size: 18px;
-      text-align: center;
-      font-weight: bold;
-      color: #2e7d32;
-    }
-  </style>
+        input:focus {
+            background: #fff;
+            transform: scale(1.02);
+            box-shadow: 0 0 8px rgba(255,255,255,0.8);
+        }
 
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #0f722d;
+            color: white;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        button:hover {
+            background: #0c5b25;
+            transform: scale(1.03);
+        }
+
+        /* Result Box */
+        #result-box {
+            margin-top: 25px;
+            padding: 18px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            text-align: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 500;
+            display: none;
+            animation: appear 0.4s ease;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Loading spinner */
+        .loader {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            margin: 0 auto;
+            animation: spin 0.8s linear infinite;
+            display: none;
+            margin-top: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
 </head>
+
 <body>
 
-  <div class="container">
-    <h2>🌾 Crop Prediction</h2>
+    <div class="container">
+        <h1>🌾 Crop Predictor</h1>
 
-    <label>Crop Year</label>
-    <input type="number" id="year">
+        <label>Crop Year</label>
+        <input id="year" type="number">
 
-    <label>Area</label>
-    <input type="number" id="area">
+        <label>Area (Hectares)</label>
+        <input id="area" type="number">
 
-    <label>Temperature</label>
-    <input type="number" id="temp">
+        <label>Temperature (℃)</label>
+        <input id="temp" type="number">
 
-    <label>Rainfall</label>
-    <input type="number" id="rain">
+        <label>Rainfall (mm)</label>
+        <input id="rain" type="number">
 
-    <label>Humidity</label>
-    <input type="number" id="hum">
+        <label>Humidity (%)</label>
+        <input id="humidity" type="number">
 
-    <label>Sun Hours</label>
-    <input type="number" id="sun">
+        <label>Sun Hours</label>
+        <input id="sun" type="number">
 
-    <button onclick="predictCrop()">Predict Crop</button>
+        <button onclick="predictCrop()">Predict Crop</button>
 
-    <div id="result"></div>
-  </div>
+        <div class="loader" id="loader"></div>
 
-  <script>
-    async function predictCrop() {
-      const data = {
+        <div id="result-box"></div>
+    </div>
+
+<script>
+async function predictCrop() {
+
+    const resultBox = document.getElementById("result-box");
+    const loader = document.getElementById("loader");
+    resultBox.style.display = "none";
+    loader.style.display = "block";
+
+    const inputData = {
         Crop_Year: parseInt(document.getElementById("year").value),
         Area: parseFloat(document.getElementById("area").value),
         Temparetue: parseFloat(document.getElementById("temp").value),
         Rainfall: parseFloat(document.getElementById("rain").value),
-        Humidity: parseFloat(document.getElementById("hum").value),
-        Sun_hours: parseFloat(document.getElementById("sun").value),
-      };
+        Humidity: parseFloat(document.getElementById("humidity").value),
+        Sun_hours: parseFloat(document.getElementById("sun").value)
+    };
 
-      const resultDiv = document.getElementById("result");
-      resultDiv.innerHTML = "Predicting...";
-
-      try {
-        const response = await fetch("http://localhost:8000/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
+    try {
+        const res = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(inputData)
         });
 
-        const result = await response.json();
-        resultDiv.innerHTML = "Predicted Crop: " + result.predicted_crop;
+        const data = await res.json();
 
-      } catch (error) {
-        resultDiv.innerHTML = "❌ Error connecting to API";
-      }
+        loader.style.display = "none";
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "🌱 Predicted Crop: <b>" + data.predicted_crop + "</b>";
+
+    } catch (err) {
+        loader.style.display = "none";
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "❌ Error connecting to API";
     }
-  </script>
+}
+</script>
 
 </body>
 </html>
