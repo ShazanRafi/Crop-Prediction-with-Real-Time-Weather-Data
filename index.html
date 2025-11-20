@@ -3,119 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌾 Crop Prediction</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
-    }
+  <title>Crop Prediction</title>
 
+  <style>
     body {
-      background: linear-gradient(135deg, #76c893, #168aad);
-      min-height: 100vh;
-      margin: 0;
+      font-family: Arial;
+      background: #f2f2f2;
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
+      height: 100vh;
     }
 
     .container {
       background: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 30px;
-      border-radius: 15px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      text-align: center;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+      width: 380px;
     }
 
-    h1 {
-      color: #168aad;
+    h2 {
+      text-align: center;
+      color: #2e7d32;
       margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
     }
 
     input {
       width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      border: 2px solid #168aad;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
       border-radius: 8px;
-      outline: none;
-      transition: 0.3s;
-    }
-
-    input:focus {
-      border-color: #76c893;
-      box-shadow: 0 0 5px rgba(118, 200, 147, 0.5);
     }
 
     button {
-      margin-top: 20px;
       width: 100%;
       padding: 12px;
-      background-color: #168aad;
+      background: #2e7d32;
       color: white;
+      font-size: 16px;
       border: none;
       border-radius: 8px;
-      font-size: 16px;
       cursor: pointer;
-      transition: background 0.3s ease;
     }
 
     button:hover {
-      background-color: #0d6673;
+      background: #1b5e20;
     }
 
-    .result {
-      margin-top: 25px;
-      font-size: 18px;
-      color: #333;
-      font-weight: 600;
-    }
-
-    .error {
-      color: red;
+    #result {
       margin-top: 20px;
-      font-weight: 500;
+      font-size: 18px;
+      text-align: center;
+      font-weight: bold;
+      color: #2e7d32;
     }
   </style>
+
 </head>
 <body>
+
   <div class="container">
-    <h1>🌾 Crop Prediction</h1>
-    <input type="text" id="location" placeholder="Enter city or location name" />
+    <h2>🌾 Crop Prediction</h2>
+
+    <label>Crop Year</label>
+    <input type="number" id="year">
+
+    <label>Area</label>
+    <input type="number" id="area">
+
+    <label>Temperature</label>
+    <input type="number" id="temp">
+
+    <label>Rainfall</label>
+    <input type="number" id="rain">
+
+    <label>Humidity</label>
+    <input type="number" id="hum">
+
+    <label>Sun Hours</label>
+    <input type="number" id="sun">
+
     <button onclick="predictCrop()">Predict Crop</button>
-    <div id="output" class="result"></div>
-    <div id="error" class="error"></div>
+
+    <div id="result"></div>
   </div>
 
   <script>
     async function predictCrop() {
-      const location = document.getElementById("location").value.trim();
-      const output = document.getElementById("output");
-      const error = document.getElementById("error");
-      output.textContent = "";
-      error.textContent = "";
+      const data = {
+        Crop_Year: parseInt(document.getElementById("year").value),
+        Area: parseFloat(document.getElementById("area").value),
+        Temparetue: parseFloat(document.getElementById("temp").value),
+        Rainfall: parseFloat(document.getElementById("rain").value),
+        Humidity: parseFloat(document.getElementById("hum").value),
+        Sun_hours: parseFloat(document.getElementById("sun").value),
+      };
 
-      if (!location) {
-        error.textContent = "⚠️ Please enter a location name!";
-        return;
-      }
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "Predicting...";
 
       try {
-        const response = await fetch(`http://127.0.0.1:8000/predict?location=${location}`);
-        const data = await response.json();
+        const response = await fetch("http://localhost:8000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
 
-        if (response.ok) {
-          output.textContent = `🌱 Predicted Crop: ${data.predicted_crop}`;
-        } else {
-          error.textContent = `❌ Error: ${data.error || "Something went wrong."}`;
-        }
-      } catch (err) {
-        console.error(err);
-        error.textContent = "🚨 Failed to connect to API.";
+        const result = await response.json();
+        resultDiv.innerHTML = "Predicted Crop: " + result.predicted_crop;
+
+      } catch (error) {
+        resultDiv.innerHTML = "❌ Error connecting to API";
       }
     }
   </script>
+
 </body>
 </html>
+
